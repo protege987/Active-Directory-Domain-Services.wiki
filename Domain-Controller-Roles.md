@@ -14,6 +14,17 @@ For each object that is not in the domain for which the global catalog server is
 ## What is copied?
 The set of attributes that are copied to the Global Catalog is defined in the [AD schema](https://theitbros.com/upgrading-active-directory-schema/).
 
+More information about the schema can be seen in ADSI Edit.
+* Once open click Action > Connect to...
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/6d94f4ec-cf30-4532-960c-70a88e4deef2)
+
+* Then a small window named "Connection settings" will pop-up
+* Click "Select a well known Naming Context" and on the down arrow click Schema
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/e91318e2-790a-42b0-84c7-2832b3b7c245)
+
+
 ## How to see what schema version? 
 
 In powershell `(Get-ADObject (Get-ADRootDSE).schemaNamingContext -Property objectVersion).objectVersion`
@@ -22,6 +33,33 @@ In powershell `(Get-ADObject (Get-ADRootDSE).schemaNamingContext -Property objec
 
 ![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/c8ad79d9-5d99-4667-97f5-808e921927ea)
 
+## Example of practical function of a Global Catalog (GC)
+
+As an example of why a GC is important and it's function:
+This is from theitbros website (https://theitbros.com/global-catalog-active-directory/)
+
+Imagine a workstation requesting information about an object from another domain in the current AD forest. The computer contacts the nearest GC with a request to provide it with information about this object. The GC server can perform one of the following things:
+
+* Immediately return the necessary information to the workstation (if this information is stored on the GC server);
+* Redirect the query to the correct Domain Controller, where this information will definitely be located. Use GC search to understand which domain controller to redirect the request to.
+
+Note: Your first DC you promote will be the first GC on the domain in the forest.
+ 
+You can assign additional domain controllers as GC by selecting the Global Catalog option in the “Active Directory Sites and Services” snap-in (dssite.msc).
+
+## Global Catalog Server functions
+
+### Object search 
+
+* If a user searched for an object (user, computer, ou, shared folder) and using a LDAP query has by specifying All directory parameter it would be to the port TCP/3268 (or TCP/3269 for LDAP over SSL) and sent to the nearest GC server. If for any reason there is no GC server in the domain, users and applications won’t be able to perform searches across the AD forest.  
+Below is an example of a ldap query with two wildcards using powershell.
+
+(Get-ADObject -LdapFilter "(&(objectCategory=*)(objectClass=*))")
+
+A LDAP query can also be done from "Active Directory Users and Computers MMC snap-in). 
+https://theitbros.com/ldap-query-examples-active-directory/
+More information about using queries can be found on that link
+
 
 source:
 
@@ -29,3 +67,4 @@ source:
 * https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/howto-troubleshoot-upn-changes
 * https://www.varonis.com/blog/active-directory-forest
 * https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/find-current-schema-version
+* https://theitbros.com/global-catalog-active-directory/
