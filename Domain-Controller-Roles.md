@@ -66,9 +66,31 @@ More information about using queries can be found on that link
 
 For example:
 If a user's account is located at cat1.sleepypaw.com
-The user logs on with UPN fluffy@cat1.sleepypaw.com from a PC located in cat2.sleepypaw.com 
+The user logs on with UPN `fluffy@cat1.sleepypaw.com` from a PC located in cat2.sleepypaw.com 
 The DC (domain controller) in cat2.sleepypaw.com is not able to find the user account
 It must contact the GC (Global catalog server) to complete the authentication 
+
+### Validates object references within a forest
+
+Domain controllers use a Global Catalog to validate references to objects in other domains in the forest.
+
+If a DC holds a directory object (Object Class: Computer)  
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/79332945-d123-4a95-b0c4-25b8624610de)
+
+with an attribute (operatingSystem)
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/0ebf76f8-d749-45ec-8ffb-e36424b740a2)
+
+That’s why if the domain controller contains an object with an attribute, that contains a reference to an object in another domain — the domain controller checks the link by establishing a connection to the Global Catalog server
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/9798bbb2-8599-4b81-b664-dd24b19c67e7)
+
+### Supplies universal group membership information in a multiple-domain environment
+
+A universal group can have members in different domain. Why is this important to note?
+DC can always find domain local group and Global group memberships for any user in it's domain.
+The membership (whose in the group) is not copied/replicated to the Global Catalog.
 
 source:
 
