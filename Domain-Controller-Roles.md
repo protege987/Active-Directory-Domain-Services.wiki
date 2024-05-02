@@ -51,7 +51,7 @@ You can assign additional domain controllers as GC by selecting the Global Catal
 
 ### Object search 
 
-* If a user searched for an object (user, computer, ou, shared folder) and using a LDAP query has by specifying All directory parameter it would be to the port TCP/3268 (or TCP/3269 for LDAP over SSL) and sent to the nearest GC server. If for any reason there is no GC server in the domain, users and applications won’t be able to perform searches across the AD forest.  
+* If a user searched for an object (user, computer, ou, shared folder) and using a LDAP query has by specifying All directory parameter/(searches from start menu) it would be to the port TCP/3268 (or TCP/3269 for LDAP over SSL) and sent to the nearest GC server. If for any reason there is no GC server in the domain, users and applications won’t be able to perform searches across the AD forest.  
 Below is an example of a ldap query with two wildcards using powershell.
 
 (Get-ADObject -LdapFilter "(&(objectCategory=*)(objectClass=*))")
@@ -60,6 +60,15 @@ A LDAP query can also be done from "Active Directory Users and Computers MMC sna
 https://theitbros.com/ldap-query-examples-active-directory/
 More information about using queries can be found on that link
 
+### Authentication
+
+* When a user logs on the domain the GC server resolves principal name (UPN) IF the authenticating domain controller has no knowledge of the user account.
+
+For example:
+If a user's account is located at cat1.sleepypaw.com
+The user logs on with UPN fluffy@cat1.sleepypaw.com from a PC located in cat2.sleepypaw.com 
+The DC (domain controller) in cat2.sleepypaw.com is not able to find the user account
+It must contact the GC (Global catalog server) to complete the authentication 
 
 source:
 
@@ -68,3 +77,4 @@ source:
 * https://www.varonis.com/blog/active-directory-forest
 * https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/find-current-schema-version
 * https://theitbros.com/global-catalog-active-directory/
+* https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc730749(v=ws.11)?redirectedfrom=MSDN
