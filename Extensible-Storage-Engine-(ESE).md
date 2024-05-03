@@ -11,9 +11,52 @@ You delete the OU. During the tombstone lifetime of the deleted OU, you create a
 
 Extensible Storage Engine (ESE) has a mechanism called the version store. For most people this stock store version configuration will be fine but there is always the small % out there with exceptionally large and/or busy Active Directory deployments, (or for those who make “interesting” administrative choices,) the monitoring and tuning of the version store can become a very important topic. Such as the special issues section.
 
+The Extensible Storage Engine (ESE) is a low-level database engine that is used internally by Windows for systems such as Microsoft Exchange message store, Active Directory database, Microsoft Updates, Local Security Policy and most likely more.
+
+## Version Store: What is it?
+
+The store is a temporary storage area in memory when object are being modified copies of it are stored here for the sake of providing atomic transactions. If change can't be completed the database would will roll back to it's previous state.
+It allows other threads to read from a copy of the data while it’s in the process of being modified.
+
+## Store feature
+
+The store is able to hold long-running transactions such as
+
+* Deleting a group with 100,000 members
+* Deleting any object, not just a group, with 100,000 or more forward/back links to clean
+* Modifying ACLs in Active Directory on a parent container that propagate down to many thousands of inheriting child objects
+
+Using resource we are able to monitor the version and see if there are any issues with it
+In resource monitor right click properties > Data > Add > 
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/9e644589-c202-45b4-88ed-3b1ba2195a4d)
+
+Select your DC from the list or browse then scroll down to Database ==>
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/1afa3e8c-1185-4719-8b4b-82472a32686a)
+
+Select (lsass/NTDSA)\Version buckets allocated
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/835df177-e398-47c9-9bd6-415157a751c3)
+
+This was done on Server 2019
+
+Below is taken from Microsoft blog post by Ryan Ries (see sources for link)
+This is showing when a spike occurs (deleted 200k group OU)
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/0decef83-a4ec-434f-b5f0-ef0ff260c7bc)
+
+You can see normally the store does not have much activity and after a spike it normalizes which you should be fine if this is the case.
+If it stays high or even maxed out for extended periods of time, then no more database transactions for you. This includes no more replication.
+
+After you delete an object in AD, each domain controller has to process the linked-value attributes of that object to maintain the referential integrity of the database. It does this in “batches,” usually 1000 or 10,000 depending on Windows version and configuration.
+Since each “batch” of 1000 or 10,000 is considered a single transaction, a smaller batch size will tend to complete faster and thus require less version store usage. (But the overall job will take longer.)
+
 Sources: 
 
 * https://learn.microsoft.com/en-us/archive/blogs/askds/the-version-store-called-and-theyre-all-out-of-buckets
 * https://learn.microsoft.com/en-US/troubleshoot/windows-server/active-directory/naming-conventions-for-computer-domain-site-ou
 * https://techcommunity.microsoft.com/t5/ask-the-directory-services-team/deep-dive-active-directory-ese-version-store-changes-in-server/ba-p/400510
 * https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/about-extensible-storage-engine
+* https://emmet-gray.com/Articles/ESE.html
+* https://kb.eventtracker.com/evtpass/evtPages/EventId_1519_ActiveDirectory_49903.asp
