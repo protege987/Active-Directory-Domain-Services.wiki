@@ -88,9 +88,24 @@ That’s why if the domain controller contains an object with an attribute, that
 
 ### Supplies universal group membership information in a multiple-domain environment
 
+The process summarized we verification process which the DC checks the the authenticity of the user.
+The user then gets authorization data to access the resources.
+
+## How does the DC provide this information?
+The DC gets the security identifiers (SIDs) for all Active Directory groups that the user is a member of and adds 
+these identifiers to the user’s access token.
 A universal group can have members in different domain. Why is this important to note?
-DC can always find domain local group and Global group memberships for any user in it's domain.
-The membership (whose in the group) is not copied/replicated to the Global Catalog.
+DC can always find domain local group and Global group memberships for any user in it's domain;
+the membership of these groups (whose in the group) is not copied/replicated to the Global Catalog.
+In a single-domain forest, a domain controller can also always discover universal group memberships.
+This is why the **member attribute** of universal groups, which contains the list of members in the group, is replicated to the global catalog.
+Therefore the group membership in them can only be resolved by the GC Server that has catalog information at the forest level
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/48a5c104-e8fd-4719-af83-3bf48cf0077c)
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/6c770c6e-0b15-4e3f-b4d0-e0d2d00820fa)
+
+
 
 source:
 
@@ -100,3 +115,4 @@ source:
 * https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/find-current-schema-version
 * https://theitbros.com/global-catalog-active-directory/
 * https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc730749(v=ws.11)?redirectedfrom=MSDN
+* https://theitbros.com/check-active-directory-group-membership/
