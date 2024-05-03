@@ -105,7 +105,22 @@ Therefore the group membership in them can only be resolved by the GC Server tha
 
 ![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/6c770c6e-0b15-4e3f-b4d0-e0d2d00820fa)
 
+If a global catalog server is not available when a user logs on to a domain where universal groups are available, 
+the user's client computer can use cached credentials to log on if the user has logged on to the domain previously. 
+If the user has not logged on to the domain previously, the user can log on only to the local computer.
 
+## Exchange Address Book Search 
+
+When a user in a organization wants to look up someone in Outlook this is normally done through Global Address List (GAL). 
+This list is created by Exchange from information from a LDAP query searching for all all mail-enabled objects — users, contacts, 
+and distribution groups. 
+For example:
+
+* If an user opens the address book in Microsoft Outlook
+* write an email, enters a name or uses the To field; Outlook uses the GC Server specified by the Exchange server
+* Exchange mail servers use Active Directory and DNS to locate Global Catalog servers
+
+Without a functioning GC, the Exchange Server can’t send and receive emails.
 
 source:
 
@@ -116,3 +131,5 @@ source:
 * https://theitbros.com/global-catalog-active-directory/
 * https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc730749(v=ws.11)?redirectedfrom=MSDN
 * https://theitbros.com/check-active-directory-group-membership/
+* https://theitbros.com/global-address-list-in-exchange/
+* https://theitbros.com/how-to-create-dynamic-distribution-groups-in-microsoft-office-365/
