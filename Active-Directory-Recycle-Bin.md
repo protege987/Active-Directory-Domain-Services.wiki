@@ -108,11 +108,68 @@ Remember this change cannot be undone!
 
 Afterwards you can refresh the window
 
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/d5eeb569-e8fc-4891-9f5c-48106c25e67d)
+
+
 **Powershell version**
 
 If you encounter an error, you can try moving both the schema master and the domain naming master roles to the same domain controller in the root domain. Then run the cmdlet from that domain controller.
 
 `Enable-ADOptionalFeature -Identity 'CN=Recycle Bin Feature,CN=Optional Features,CN=Directory Service,CN=Windows NT,CN=Services,CN=Configuration,DC=contoso,DC=com' -Scope ForestOrConfigurationSet -Target 'contoso.com'`
+
+## Test
+
+Create users, group and OU using GUI or powershell.
+
+`1..2 | ForEach-Object {New-ADUser -SamAccountName test$_ -Name "test$_" -Path "DC=fabrikam,DC=com" -AccountPassword (ConvertTo-SecureString -AsPlainText "p@ssword1" -Force) -Enabled $true}`
+`New-ADGroup -Name "group1" -SamAccountName group1 -GroupCategory Security -GroupScope Global -DisplayName "group1"`
+`New-ADOrganizationalUnit -Name OU1 -Path "DC=fabrikam,DC=com"`
+
+Here we have the test ou, user and a group
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/fa9deece-448d-436b-a769-343f03af429d)
+
+
+**Restoring objects**
+
+In dsac GUI select the domain and on the right you will see the deleted containers which holds what we removed
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/00d18b1f-d25f-453c-9d79-5542ab35beea)
+
+Here we can see information regarding the deleted objects 
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/bd7c2785-742c-4237-8057-9a5efe373b87)
+
+If we right click on an object we have the choice to restore to the previous location with `Restore` option
+we also have a `locate parent` to see where it came from
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/d1a29c7d-9aa1-47d2-932f-3523e640f1a5)
+
+Before restore
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/7b81bb0a-1d38-413f-b4dd-89e4d83dcf14)
+
+after restore with a refresh (F5)
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/ab5d12ab-8358-4c68-b28b-78babad039fb)
+
+Let's restore 2 objects to a different location
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/7d3ca4ab-4c1a-47e1-af01-7d26f9ead674)
+
+Restored
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/be5bf35f-b045-41aa-b334-2edca1117f8c)
+
+**Powershell option**
+
+Restore to original location
+
+`Get-ADObject -Filter 'Name -Like "*test*"' -IncludeDeletedObjects | Restore-ADObject`
+
+Restore to new location
+
+`Get-ADObject -Filter 'Name -Like "*test*"' -IncludeDeletedObjects | Restore-ADObject -TargetPath "OU=OU1,DC=contoso,DC=com"`
 
 Sources:
 
