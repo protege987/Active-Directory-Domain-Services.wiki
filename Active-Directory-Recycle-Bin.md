@@ -14,6 +14,8 @@ In Server 2008 you could use Windows Server Backup feature and ntdsutil authorit
 There was an issue with this method. The authoritative restore has to be done in Directory Services Restore Mode (DSRM) and during this 
 process the DC has to be offline. Therefore, it was not able to service client requests.
 
+## Tombstone Reanimation
+
 In server 2003/2008 AD DS you could recover AD object through tombstone reanimation.
 This was an issue as although the objects were recovered reanimated objects' link-valued attributes 
 (for example, group memberships of user accounts) that were physically removed and non-link-valued attributes that were cleared are not recovered. 
@@ -28,9 +30,95 @@ Below are the attributes saved in tombstone
 After reanimation, the object has the same objectGUID and objectSid attributes it originally had. 
 This means that external references to the object, for instance in ACLs, don't have to be reset as they do if you recreate a deleted object.
 
+For example user's first name (Paper) the attribute is `givenName` would not be recovered as it is not saved by default in tombstone
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/93007f61-2a66-451c-93c4-776e638e5411)
+
+It is possible to add additional attributes to the Tombstone but this requires making changes to the Schema through adsi edit.
+Added a source about how to do this but would recommend backing up your AD database and only do this if you know what you're doing
+
+## AD Recycle bin
+
+With basic understanding of tombstone reanimation we talk about AD recycle bin as this concept build on tombstone reanimation removing it's
+limitations. 
+All link-valued and non-link-valued attributes of the deleted Active Directory objects are preserved and the objects are restored in their entirety to the same consistent logical state that they were in immediately before deletion.
+
+**For example** 
+restored user accounts automatically regain all group memberships and corresponding access rights that they had immediately before deletion, within and across domains. Active Directory Recycle Bin works for both AD DS and AD LDS environments
+
+Users can now visually locate a list of deleted objects and restore them to their original or desired locations.
+
+## Requirements
+
+* AD DS/AD LDS forest functional level needs 2008 R2 or higher. This also requires all DC in forest or server with AD LDS 
+to be at least 2008 R2 or higher. 
+
+* The process of enabling Active Directory Recycle Bin is irreversible. After you enable Active Directory Recycle Bin in your environment, you cannot disable it.
+
+* GUI needs 2012 or later
+
+## Active Directory Recycle Bin step-by-step
+
+**Raise the forest functional level**
+
+**GUI way**
+
+Open server manager > Tools > Active Directory Administrative center
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/171c0f96-f1ca-45d0-b4ef-827ddc5a5273)
+
+In the new window you can click > domain 
+You can right in the middle " Raise the forest functional level..." or
+on the right side pane click " Raise the forest functional level..."
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/a5b4b508-0393-4cc7-8d75-29b69e7d86b0)
+
+I'm currently on forest level Server 2016
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/7b92b42e-c81f-4fb5-bd6e-f7ee5961748d)
+
+**Powershell command**
+
+Does the same as above 
+
+`Set-ADForestMode -Identity "domain" -ForestMode Windows2016Forest`
+
+Can using the following commands for more information
+
+To see the examples, type: "get-help Set-ADForestMode -examples"
+For more information, type: "get-help Set-ADForestMode -detailed"
+For technical information, type: "get-help Set-ADForestMode -full"
+
+## Enable Recycle Bin
+
+**GUI way**
+
+Open server manager > Tools > Active Directory Administrative center
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/171c0f96-f1ca-45d0-b4ef-827ddc5a5273)
+
+You can right in the middle " Enable Recycle bin..." or
+on the right side pane click " Enable Recycle bin..."
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/71b28e5a-1ea9-49f1-ae92-ee5425a2f9a6)
+
+Remember this change cannot be undone!
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/bddcb6f6-4160-4522-b220-901a50499aa7)
+
+Afterwards you can refresh the window
+
+**Powershell version**
+
+If you encounter an error, you can try moving both the schema master and the domain naming master roles to the same domain controller in the root domain. Then run the cmdlet from that domain controller.
+
+`Enable-ADOptionalFeature -Identity 'CN=Recycle Bin Feature,CN=Optional Features,CN=Directory Service,CN=Windows NT,CN=Services,CN=Configuration,DC=contoso,DC=com' -Scope ForestOrConfigurationSet -Target 'contoso.com'`
+
 Sources:
 
 * https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/introduction-to-active-directory-administrative-center-enhancements--level-100-
 * https://petri.com/active-directory-recycle-bin/
 * https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc732211(v=ws.11)
 * https://learn.microsoft.com/en-us/previous-versions/technet-magazine/cc137800(v=msdn.10)
+* https://4sysops.com/archives/how-to-save-additional-active-directory-attributes-and-the-password-in-tombstone-objects/
+* https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adforestmode?view=windowsserver2022-ps
