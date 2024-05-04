@@ -52,6 +52,19 @@ If it stays high or even maxed out for extended periods of time, then no more da
 After you delete an object in AD, each domain controller has to process the linked-value attributes of that object to maintain the referential integrity of the database. It does this in “batches,” usually 1000 or 10,000 depending on Windows version and configuration.
 Since each “batch” of 1000 or 10,000 is considered a single transaction, a smaller batch size will tend to complete faster and thus require less version store usage. (But the overall job will take longer.)
 
+If AD Recycle Bin enabled will defer this action by an msDs-DeletedObjectLifetime number of days after an object is deleted, since that’s the appeal behind the AD Recycle Bin – it allows you to easily restore deleted objects with all their links intact. 
+Will create a new page about AD recycle bin
+
+When you run out of storage, no other database transactions can be committed until the transaction or transactions that are causing the version store exhaustion are completed or rolled back. 
+At this time people start rebooting the DC and this could resolve this issue. 
+I do remember in the past having to restart certain servers and things started to work again
+
+Event ID: 1519
+Internal Error: Active Directory Domain Services could not perform an operation because the database has run out of version storage.
+
+Event ID: 623
+NTDS (480) NTDSA: The version store for this instance (0) has reached its maximum size of 408Mb. It is likely that a long-running transaction is preventing cleanup of the version store and causing it to build up in size. Updates will be rejected until the long-running transaction has been completely committed or rolled back.
+
 Sources: 
 
 * https://learn.microsoft.com/en-us/archive/blogs/askds/the-version-store-called-and-theyre-all-out-of-buckets
