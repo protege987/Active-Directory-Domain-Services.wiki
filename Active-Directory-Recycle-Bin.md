@@ -37,6 +37,26 @@ For example user's first name (Paper) the attribute is `givenName` would not be 
 It is possible to add additional attributes to the Tombstone but this requires making changes to the Schema through adsi edit.
 Added a source about how to do this but would recommend backing up your AD database and only do this if you know what you're doing
 
+## lifetime
+
+The default tombstone lifetime is 60 days for forests initially built using Windows® 2000 and Windows Server 2003, and 180 days for forests that were initially built with Windows Server 2003 SP1. 
+You can change the tombstone lifetime by setting the tombstoneLifetime attribute of the CN=Directory Service,CN=Windows NT, CN=Services,CN=Configuration, DC=<root domain> object.
+
+On Server 2019 it is showing 180 days by default
+
+adsiedit.msc > connect to >  Select a well known Naming Context > Configuration > OK
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/7022396b-357c-4132-a0fa-c284e9a8e037)
+
+CN=Configuration > CN=Services > CN=Windows NT > CN=Directory Service > right click > properties
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/03b7bd1d-a173-49b3-86c9-0fb1626741a6)
+
+`tombstoneLifetime`
+
+![image](https://github.com/protege987/Active-Directory-Domain-Services/assets/16273220/09ac0d7f-6a2e-430c-b9b9-b81f4659a59f)
+
+
 ## AD Recycle bin
 
 With basic understanding of tombstone reanimation we talk about AD recycle bin as this concept build on tombstone reanimation removing it's
