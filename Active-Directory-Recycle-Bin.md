@@ -199,3 +199,4 @@ Sources:
 * https://learn.microsoft.com/en-us/previous-versions/technet-magazine/cc137800(v=msdn.10)
 * https://4sysops.com/archives/how-to-save-additional-active-directory-attributes-and-the-password-in-tombstone-objects/
 * https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adforestmode?view=windowsserver2022-ps
+* https://www.dell.com/support/kbdoc/en-us/000213101/how-to-modify-the-tombstone-lifetime-of-an-active-directory-forest#:~:text=In%20the%20center%20pane%2C%20right,the%20tombstone%20lifetime%20in%20days.
